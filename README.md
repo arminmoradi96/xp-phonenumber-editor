@@ -33,6 +33,12 @@ build.bat
 
 Ergebnis: `dist\XP-Phone-Editor.exe`. Die Versionsinformationen stehen in `version_info.txt`.
 
+Die EXE wird außerdem automatisch per GitHub Actions gebaut (`.github/workflows/build.yml`). Bei einem veröffentlichten GitHub-Release werden EXE und SHA-256-Prüfsumme automatisch angehängt. So ist nachvollziehbar, dass die Datei aus genau diesem Quellcode stammt. Prüfen unter Windows: `certutil -hashfile XP-Phone-Editor.exe SHA256`. Da die EXE nicht signiert ist, können Windows SmartScreen oder Virenscanner trotzdem warnen.
+
+### Hinweis für Screenreader
+
+Statusmeldungen wie „Änderungen übernommen“ stehen in der Statuszeile. NVDA liest sie nicht immer automatisch vor; mit **NVDA+Ende** (Desktop-Belegung) bzw. **NVDA+Umschalt+Ende** (Laptop-Belegung) wird die Statuszeile vorgelesen. Fehlermeldungen und das erfolgreiche Speichern erscheinen als Dialog.
+
 ### Installations-CD anpassen
 
 1. Original-CD vollständig in einen beschreibbaren Ordner kopieren.
@@ -77,6 +83,12 @@ build.bat
 
 Output: `dist\XP-Phone-Editor.exe`. Edit `version_info.txt` to update version metadata.
 
+The EXE is also built automatically by GitHub Actions (`.github/workflows/build.yml`); for a published GitHub release, the EXE and its SHA-256 checksum are attached automatically. Verify on Windows with `certutil -hashfile XP-Phone-Editor.exe SHA256`. As the EXE is unsigned, SmartScreen or antivirus software may still warn.
+
+### Screen reader note
+
+Status messages such as "Changes applied" appear in the status bar. NVDA does not always announce them automatically; press **NVDA+End** (desktop layout) or **NVDA+Shift+End** (laptop layout) to read the status bar. Errors and successful saves are shown as dialogs.
+
 ### Modify installation media
 
 1. Copy the original Windows XP CD contents to a writable directory.
@@ -89,3 +101,6 @@ Output: `dist\XP-Phone-Editor.exe`. Edit `version_info.txt` to update version me
 ### Contributing and license
 
 Licensed under the [MIT License](LICENSE). Forking, private modifications and commercial use are permitted. You are not required to share improvements with the original author. Retain the copyright and license notice when redistributing. Contributions are welcome but optional.
+
+
+Projektidee / Project idea: arminmoradi96. Entwicklung mit Unterstützung von OpenAI ChatGPT und Anthropic Claude / Development assisted by OpenAI ChatGPT and Anthropic Claude.

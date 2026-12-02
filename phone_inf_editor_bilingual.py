@@ -12,18 +12,27 @@ import wx
 NOT_AVAILABLE = '%not_available%'
 
 
+class PhoneFileError(Exception):
+    """Error with a translation key, so the message can be shown in the UI language."""
+
+    def __init__(self, key, detail=''):
+        super().__init__(key)
+        self.key = key
+        self.detail = detail
+
+
 def read_phone(path):
     raw = Path(path).read_bytes()
     if Path(path).suffix.lower() == '.in_':
         expand = shutil.which('expand.exe')
         if not expand:
-            raise RuntimeError('EXPAND.EXE wurde nicht gefunden. Bitte unter Windows starten.')
+            raise PhoneFileError('missing_expand')
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder) / 'PHONE.INF'
             result = subprocess.run([expand, str(path), str(target)], capture_output=True,
                                     text=True, errors='replace')
             if result.returncode != 0 or not target.is_file():
-                raise RuntimeError('Entpacken fehlgeschlagen: ' + result.stdout + result.stderr)
+                raise PhoneFileError('expand_error', result.stdout + result.stderr)
             raw = target.read_bytes()
     if raw.startswith((b'\xff\xfe', b'\xfe\xff')):
         encoding = 'utf-16'
@@ -31,7 +40,10 @@ def read_phone(path):
         encoding = 'utf-8-sig'
     else:
         encoding = 'cp1252'
-    lines = raw.decode(encoding).splitlines(keepends=True)
+    try:
+        lines = raw.decode(encoding).splitlines(keepends=True)
+    except UnicodeDecodeError:
+        raise PhoneFileError('encoding_error') from None
     section = ''
     names = {}
     for line in lines:
@@ -58,7 +70,7 @@ def read_phone(path):
         name = names.get(token, token.replace('_', ' '))
         entries[f'{name} ({parts[0]})'] = (index, parts)
     if not entries:
-        raise ValueError('In [IsoCodes] wurden keine Länder gefunden.')
+        raise PhoneFileError('no_countries')
     return lines, encoding, entries
 
 
@@ -73,7 +85,7 @@ TRANSLATIONS = {
   "apply":"Änderungen &übernehmen", "inf":"Als &INF speichern",
   "cab":"Als CD-Datei PHONE.IN_ &speichern",
   "ready":"Bereit. Bitte zuerst eine Datei öffnen.",
-  "status":"Bereit. Tab-Taste wechselt zwischen den Feldern.",
+  "status":"Bereit. Tab wechselt zwischen den Feldern, NVDA+Ende liest die Statuszeile.",
   "discard":"Ungespeicherte Änderungen verwerfen?", "question":"Rückfrage",
   "open_dialog":"PHONE.INF oder PHONE.IN_ öffnen",
   "filter":"XP-Telefondateien (*.inf;*.in_)|*.inf;*.in_|Alle Dateien|*.*",
@@ -89,7 +101,11 @@ TRANSLATIONS = {
   "saved":"Gespeichert: {path}", "success":"Erfolg",
   "saved_dialog":"Datei erfolgreich gespeichert:\n{path}",
   "save_error":"Fehler beim Speichern",
-  "close_warning":"Es gibt ungespeicherte Änderungen. Trotzdem beenden?"
+  "close_warning":"Es gibt ungespeicherte Änderungen. Trotzdem beenden?",
+  "missing_expand":"EXPAND.EXE wurde nicht gefunden. Bitte unter Windows starten.",
+  "expand_error":"Entpacken fehlgeschlagen: ",
+  "no_countries":"Im Abschnitt [IsoCodes] wurden keine Länder gefunden.",
+  "encoding_error":"Die Datei konnte nicht gelesen werden (unbekannte Zeichenkodierung)."
  },
  "en": {
   "title":"Windows XP – Phone Number Editor (NVDA)",
@@ -100,7 +116,7 @@ TRANSLATIONS = {
   "apply":"&Apply changes", "inf":"Save as &INF",
   "cab":"Save as CD file PHONE.IN_ (&compressed)",
   "ready":"Ready. Open a file first.",
-  "status":"Ready. Use Tab to move between controls.",
+  "status":"Ready. Use Tab to move between controls; NVDA+End reads the status bar.",
   "discard":"Discard unsaved changes?", "question":"Confirmation",
   "open_dialog":"Open PHONE.INF or PHONE.IN_",
   "filter":"XP phone files (*.inf;*.in_)|*.inf;*.in_|All files|*.*",
@@ -116,7 +132,11 @@ TRANSLATIONS = {
   "saved":"Saved: {path}", "success":"Success",
   "saved_dialog":"File saved successfully:\n{path}",
   "save_error":"Error saving file",
-  "close_warning":"There are unsaved changes. Exit anyway?"
+  "close_warning":"There are unsaved changes. Exit anyway?",
+  "missing_expand":"EXPAND.EXE was not found. Run this application on Windows.",
+  "expand_error":"Decompression failed: ",
+  "no_countries":"No countries were found in the [IsoCodes] section.",
+  "encoding_error":"The file could not be read (unknown character encoding)."
  }
 }
 
@@ -197,6 +217,11 @@ class Editor(wx.Frame):
     def t(self, key):
         return TRANSLATIONS[self.lang][key]
 
+    def error_text(self, exc):
+        if isinstance(exc, PhoneFileError):
+            return self.t(exc.key) + exc.detail
+        return str(exc)
+
     def refresh_language(self):
         self.SetTitle(self.t('title'))
         self.language_label.SetLabel(self.t('language'))
@@ -248,7 +273,7 @@ class Editor(wx.Frame):
             self.country.SetFocus()
             self.announce(self.t('loaded').format(count=len(entries)))
         except Exception as exc:
-            wx.MessageBox(str(exc), self.t('open_error'), wx.OK | wx.ICON_ERROR, self)
+            wx.MessageBox(self.error_text(exc), self.t('open_error'), wx.OK | wx.ICON_ERROR, self)
 
     def load_country(self):
         self.current = self.country.GetStringSelection()
@@ -322,7 +347,7 @@ class Editor(wx.Frame):
             wx.MessageBox(self.t('saved_dialog').format(path=destination),
                           self.t('success'), wx.OK | wx.ICON_INFORMATION, self)
         except Exception as exc:
-            wx.MessageBox(str(exc), self.t('save_error'), wx.OK | wx.ICON_ERROR, self)
+            wx.MessageBox(self.error_text(exc), self.t('save_error'), wx.OK | wx.ICON_ERROR, self)
 
     def on_close(self, event):
         if self.current:
