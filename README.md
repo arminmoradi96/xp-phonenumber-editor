@@ -15,6 +15,10 @@ Ein grafischer Editor für die Länder-Telefonnummern in `PHONE.INF` bzw. der ko
 - Deutsch/Englisch, automatische Erkennung der Windows-Anzeigesprache und manuelle Umschaltung
 - Bedienung über Tabulator, Pfeiltasten und Standard-Windows-Dialoge
 
+### Download
+
+Fertige EXE: [XP-Phone-Editor.exe](https://github.com/arminmoradi96/xp-phonenumber-editor/releases/download/v1.0.1/XP-Phone-Editor.exe) ([SHA-256](https://github.com/arminmoradi96/xp-phonenumber-editor/releases/download/v1.0.1/XP-Phone-Editor.exe.sha256)) aus dem [Release v1.0.1](https://github.com/arminmoradi96/xp-phonenumber-editor/releases/tag/v1.0.1). Alle Versionen: [Releases](https://github.com/arminmoradi96/xp-phonenumber-editor/releases).
+
 ### Voraussetzungen und Start
 
 Windows 10 oder 11, Python 3 und wxPython. Die fertige EXE benötigt keine separate Python- oder wxPython-Installation. Für komprimierte Dateien werden die Windows-Werkzeuge `expand.exe` und `makecab.exe` verwendet.
@@ -64,6 +68,10 @@ A graphical editor for country-specific telephone numbers in `PHONE.INF` or comp
 - Save as `PHONE.INF` or compressed `PHONE.IN_` (using `makecab.exe`)
 - German/English interface with automatic Windows UI language detection and manual switching
 - Keyboard navigation with Tab, arrow keys and standard Windows dialogs
+
+### Download
+
+Ready-to-use EXE: [XP-Phone-Editor.exe](https://github.com/arminmoradi96/xp-phonenumber-editor/releases/download/v1.0.1/XP-Phone-Editor.exe) ([SHA-256](https://github.com/arminmoradi96/xp-phonenumber-editor/releases/download/v1.0.1/XP-Phone-Editor.exe.sha256)) from [release v1.0.1](https://github.com/arminmoradi96/xp-phonenumber-editor/releases/tag/v1.0.1). All versions: [Releases](https://github.com/arminmoradi96/xp-phonenumber-editor/releases).
 
 ### Requirements and run
 
